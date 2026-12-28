@@ -46,6 +46,7 @@ export default function Home() {
   const [selectedIssue, setSelectedIssue] = useState<string>("");
   const [selectedVariety, setSelectedVariety] = useState<string>("");
   const [selectedGrade, setSelectedGrade] = useState<string>("");
+  const [showTable, setShowTable] = useState(false);
 
   // Applies series/issue/grade (and optionally variety) from the URL query string
   // once the series list has been fetched from S3 - this is the "cold boot" case,
@@ -87,6 +88,8 @@ export default function Home() {
   };
 
   useEffect(() => {
+    // "table" is a flag - its presence is enough, no value needed
+    setShowTable(new URLSearchParams(window.location.search).has("table"));
     loadSeriesList().then((list) => {
       setSeriesList(list);
       setIsSeriesLoading(false);
@@ -214,6 +217,7 @@ export default function Home() {
           issue={selectedIssue}
           variety={selectedVariety}
           grade={selectedGrade ? Number(selectedGrade) : undefined}
+          showTable={showTable}
         />
       </main>
     </div>

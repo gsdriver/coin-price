@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { Chart as ChartJS, CategoryScale, LineElement, PointElement, LinearScale, Title, Tooltip, Filler } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { formatMonth, formatPrice } from "@/utils";
+import { formatMonth, formatPrice, friendlyMonth } from "@/utils";
+import { PriceTable } from "@/components/PriceTable";
 
 ChartJS.register(CategoryScale, LineElement, PointElement, LinearScale, Title, Tooltip, Filler);
 
@@ -13,14 +14,8 @@ interface PriceChartProps {
   series?: string;
   grade?: number;
   variety?: string;
+  showTable?: boolean;
 }
-
-const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-const friendlyMonth = (mmYYYY: string): string => {
-  const [mm, yyyy] = mmYYYY.split('-');
-  return `${MONTH_NAMES[parseInt(mm, 10) - 1]} ${yyyy}`;
-};
 
 export const PriceChart = (props: PriceChartProps) => {
   const [priceData, setPriceData] = useState<{ labels: string[], datasets: any[] }>();
@@ -35,9 +30,9 @@ export const PriceChart = (props: PriceChartProps) => {
 
     const d = new Date(props.priceHistory[0].price_as_of);
     d.setDate(1);
-    const lastDate = new Date();
-    lastDate.setMonth(lastDate.getMonth() + 1);
-    lastDate.setDate(1);
+    // Stop at midnight on the 1st of next month, so that month is never included
+    const now = new Date();
+    const lastDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
     const data = [];
     while (d < lastDate) {
@@ -131,7 +126,9 @@ export const PriceChart = (props: PriceChartProps) => {
       </div>
 
       <div className="px-4 py-4">
-        <Line options={options} data={priceData} />
+        {props.showTable
+          ? <PriceTable months={priceData.labels} prices={priceData.datasets[0].data} />
+          : <Line options={options} data={priceData} />}
       </div>
     </div>
   );

@@ -26,6 +26,13 @@ export const formatMonth = (d: Date): string => {
   return `${zeroPad(d.getUTCMonth() + 1)}-${d.getUTCFullYear()}`;
 };
 
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+export const friendlyMonth = (mmYYYY: string): string => {
+  const [mm, yyyy] = mmYYYY.split('-');
+  return `${MONTH_NAMES[parseInt(mm, 10) - 1]} ${yyyy}`;
+};
+
 export const formatPrice = (deposit_amount: number) => {
   const commaNumber = (x: number) => {
     return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");

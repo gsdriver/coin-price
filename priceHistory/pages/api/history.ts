@@ -4,6 +4,8 @@ import { CoinPrice } from "@/utils";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { QueryCommand, QueryCommandInput, ScanCommand, ScanCommandInput, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 
+const grades: number[] = [1, 2, 3, 4, 6, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 53, 55, 58, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70];
+
 interface Result {
   statusCode: number;
   errorCode?: string;
@@ -49,7 +51,12 @@ const priceCoin = (prices: CoinPrice[], grade: number): number => {
 
     if (price_below?.price) {
       if (price_above?.price) {
-        price = price_below.price + Math.floor((price_above.price - price_below.price) / 3);
+        // See how many grading spots are between these two
+        const iBelow = grades.indexOf(price_below.grade);
+        const iAbove = grades.indexOf(price_above.grade);
+        const iGrade = grades.indexOf(grade);
+
+        price = price_below.price + Math.floor((price_above.price - price_below.price) * (iGrade - iBelow) / (iAbove - iBelow + 1));
       } else {
         // This is unlikely ... we'll just use the below price
         price = price_below.price;
