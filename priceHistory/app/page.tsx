@@ -89,6 +89,7 @@ export default function Home() {
 
   useEffect(() => {
     // "table" is a flag - its presence is enough, no value needed
+    // It only sets the initial view; the toggle takes over from there
     setShowTable(new URLSearchParams(window.location.search).has("table"));
     loadSeriesList().then((list) => {
       setSeriesList(list);
@@ -218,6 +219,7 @@ export default function Home() {
           variety={selectedVariety}
           grade={selectedGrade ? Number(selectedGrade) : undefined}
           showTable={showTable}
+          onShowTableChange={setShowTable}
         />
       </main>
     </div>

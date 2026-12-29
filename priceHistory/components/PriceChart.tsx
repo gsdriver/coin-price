@@ -15,6 +15,7 @@ interface PriceChartProps {
   grade?: number;
   variety?: string;
   showTable?: boolean;
+  onShowTableChange: (showTable: boolean) => void;
 }
 
 export const PriceChart = (props: PriceChartProps) => {
@@ -123,6 +124,22 @@ export const PriceChart = (props: PriceChartProps) => {
         <span className={`text-sm font-semibold px-2.5 py-0.5 rounded-full ${isUp ? 'text-emerald-700 bg-emerald-50' : 'text-red-700 bg-red-50'}`}>
           {isUp ? '▲' : '▼'} {Math.abs(pctChange).toFixed(1)}% since {friendlyMonth(stats.firstLabel)}
         </span>
+        <div role="group" aria-label="View" className="ml-auto self-center inline-flex rounded-lg border border-slate-300 overflow-hidden">
+          {[{ label: 'Chart', table: false }, { label: 'Table', table: true }].map(({ label, table }) => {
+            const isActive = !!props.showTable === table;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => props.onShowTableChange(table)}
+                className={`px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-300 ${isActive ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="px-4 py-4">
